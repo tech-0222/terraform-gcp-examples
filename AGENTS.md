@@ -3,7 +3,7 @@
 リポジトリの規約は `CLAUDE.md` を参照する。
 
 commitまたはpushの前には `.agents/skills/secret-scan/SKILL.md` に従い、
-Gitleaksを実行する。失敗時に `--no-verify` やskipで回避しない。
+git-guardrails（Betterleaks）を実行する。失敗時に `--no-verify` やskipで回避しない。
 
 commit前は `.agents/skills/terraform-verify/SKILL.md` に従って検証する。
 

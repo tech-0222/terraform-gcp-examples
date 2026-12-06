@@ -1,6 +1,6 @@
 name: Check public text
 
-# PR や Issue の本文とコメントは GitHub が公開する。コードは Gitleaks、
+# PR や Issue の本文とコメントは GitHub が公開する。コードはローカルのgit-guardrails、
 # コミットメッセージは commit-msg フックで見ているのに、ここだけ無検査
 # だった。
 #

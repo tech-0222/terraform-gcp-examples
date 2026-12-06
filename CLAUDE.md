@@ -45,7 +45,7 @@ READMEに載せる実行結果は、実際に `terraform apply` 等を実行し�
 | Skill | 起動 | 用途 |
 | --- | --- | --- |
 | `terraform-verify` | 自動／`/terraform-verify` | 変更の検証。書式・TFLint・シェル・ワークフロー・Secret・IaC助言・validate |
-| `secret-scan` | commit・push前に自動 | Gitleaks による Secret 検査 |
+| `secret-scan` | commit・push前に自動 | git-guardrails（Betterleaks）によるSecret検査 |
 
 `terraform-verify` は何度実行しても安全なので、必要と判断したときに自発的に実行してよい（手順5の `terraform init` だけはプロバイダを取得する）。対になるブログ側は `hugo-blog` の `blog-verify`。
 
@@ -134,15 +134,14 @@ terraform destroy
 ### Secret検査
 
 commitまたはpushの前には必ず `secret-scan` Skillを実行する。
-Gitleaksが失敗した状態ではcommit/pushしない。`--no-verify` や
-`SKIP=gitleaks` を自己判断で使わない。初回は次でhookを設定する。
+git-guardrailsの検査が失敗したらcommit/pushを止める。初回は検証済みの固定版を別の場所に用意し、次でHookを設定する。
 
 ```bash
-bash scripts/security/install-hooks.sh
+bash scripts/security/install-hooks.sh /absolute/path/to/git-guardrails
 ```
 
-GitleaksはAPIキー・トークン・パスワード・秘密鍵を検出する。
-Project ID・メール・IPは別の確認対象なので、Gitleaksの成功だけで安全とは判断しない。
+固定版の準備と手動の履歴検査は `secret-scan` Skillを参照する。push時は送信する各refのコミットを検査する。
+git-guardrailsはAPIキー・トークン・パスワード・秘密鍵を検出する。Project ID・メール・IPなどは別途公開ルールを確認する。
 
 ### 公開する文章の検査
 
@@ -199,7 +198,7 @@ bash scripts/audit_iac_security.sh --high   # 要確認のものだけ
 
 **`.trivyignore` で消さない。** 消すと判断した記録が残らず、あとから増えた同種の指摘も一緒に見えなくなる。
 
-Secret は Gitleaks の担当で、Trivy の Secret 検査は使わない。**Gitleaks は「鍵を書いていないか」、Trivy は「設定が危険でないか」**と役割を分ける。
+認証情報はgit-guardrails、IaC設定はTrivyで検査する。Trivyはconfigスキャナーを使う。
 
 ### TFLint
 

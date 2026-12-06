@@ -13,7 +13,8 @@ description: Terraformサンプルの変更が壊れていないことを検証�
 
 - `terraform` が要る。無ければ手順1と5は終了コード2で止まる
 - `tflint` は初回に `tflint --init` が要る。**プラグインが無いとルールが少ないまま静かに0件で通る**ので、スクリプトがその状態を終了コード2で撥ねる
-- `shellcheck` / `actionlint` / `gitleaks` はバイナリが無ければ Docker で走る。どちらも無ければ終了コード2
+- `shellcheck` / `actionlint` はバイナリが無ければ Docker で走る。どちらも無ければ終了コード2
+- 認証情報検査は固定版のgit-guardrailsを使う。導入手順は `secret-scan` Skillを参照する
 - **「実行できなかった」を0件と同じ値で返さない。** どの検査も、通らなかったのか通ったのかを終了コードで区別する
 
 ## 手順
@@ -45,8 +46,8 @@ gh api repos/<owner>/<action>/tags --jq '.[0:5][].name'
 ### 3. Secret
 
 ```bash
-bash scripts/security/secret-scan.sh staged    # commit前
-bash scripts/security/secret-scan.sh push      # push前
+python3 scripts/security/guardrails.py staged  # ステージ済みの変更
+python3 scripts/security/guardrails.py history # 全履歴の手動検査
 ```
 
 手順は `secret-scan` skill にある。**検出値そのものを会話やログへ転載しない。**
@@ -70,7 +71,7 @@ bash scripts/audit_iac_security.sh --high      # 要確認のものだけ
 | `GCP-0017` | Cloud SQL インスタンスが公開されている |
 | `GCP-0061` | GKE の master authorized networks が未設定 |
 
-Secret は Gitleaks の担当で、Trivy の Secret 検査は使わない。**Gitleaks は「鍵を書いていないか」、Trivy は「設定が危険でないか」。**
+認証情報はgit-guardrails、IaC設定はTrivyで検査する。Trivyはconfigスキャナーを使う。
 
 ### 5. 変更したモジュールの validate と plan
 
@@ -116,7 +117,7 @@ git status --short                                          # 生成物の差分
 
 | 区分 | 検査 | 導入時点 |
 |---|---|---|
-| 落とす | Gitleaks / ShellCheck / actionlint / terraform fmt / TFLint | すべて0件 |
+| 落とす | git-guardrails / ShellCheck / actionlint / terraform fmt / TFLint | すべて0件 |
 | 助言 | Trivy config | 959件 |
 
 **どれも終了コード2（実行できなかった）は落とす。**
@@ -124,7 +125,7 @@ git status --short                                          # 生成物の差分
 落とす側はすべて pre-commit hook からも走る。初回は次で有効にする。
 
 ```bash
-bash scripts/security/install-hooks.sh
+bash scripts/security/install-hooks.sh /absolute/path/to/git-guardrails
 ```
 
 ## 報告
