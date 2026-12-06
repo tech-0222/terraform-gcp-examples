@@ -143,6 +143,9 @@ bash scripts/security/install-hooks.sh /absolute/path/to/git-guardrails
 固定版の準備と手動の履歴検査は `secret-scan` Skillを参照する。push時は送信する各refのコミットを検査する。
 git-guardrailsはAPIキー・トークン・パスワード・秘密鍵を検出する。Project ID・メール・IPなどは別途公開ルールを確認する。
 
+GitHub側では、リポジトリ設定でSecret scanningとPush protectionを有効にしている。Secret scanningは検出結果を通知し、Push protectionはWeb UIでファイルを編集・追加するときも、GitHubが対応する認証情報を含むコミットを保存前に止める。
+旧Gitleaksの `Secret scan` ワークフローは廃止済み。AWSアクセスキーID単体はローカルのgit-guardrailsで検査し、PR・Issue・コメントなどの公開ルールは `Check public text` で検査する。
+
 ### 公開する文章の検査
 
 **このリポジトリは公開されている。** PR・Issue の本文とコメントは、`gh pr create` などで出す**前に**次を通す。
