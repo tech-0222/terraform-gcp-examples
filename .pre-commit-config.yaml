@@ -2,17 +2,24 @@ minimum_pre_commit_version: "3.2.0"
 repos:
   - repo: local
     hooks:
-      - id: gitleaks-staged
+      - id: guardrails-staged
         name: Detect secrets in staged changes
-        entry: bash scripts/security/secret-scan.sh staged
+        entry: python3 scripts/security/guardrails.py staged
         language: system
         pass_filenames: false
+        always_run: true
         stages: [pre-commit]
+
+      - id: guardrails-commit-message
+        name: Detect secrets in the commit message
+        entry: python3 scripts/security/guardrails.py commit-msg
+        language: system
+        stages: [commit-msg]
 
       # 導入時点で0件（実測）。既存は落ちず、これから書くものだけが落ちる。
       # コミットメッセージにセッションURLが入るのを止める。2026-09-19 に
       # ツール側の指示を機械的に適用して3コミット分が公開履歴に入った。
-      # 変更内容にはGitleaks、PR本文には別の検査があるのに、ここだけ
+      # 変更内容にはgit-guardrails、PR本文には別の検査があるのに、ここだけ
       # 無検査だった。
       - id: commit-message
         name: Check the commit message for session URLs
@@ -43,10 +50,3 @@ repos:
         language: system
         pass_filenames: false
         stages: [pre-commit]
-
-      - id: gitleaks-pre-push
-        name: Detect secrets in commits to push
-        entry: bash scripts/security/secret-scan.sh push
-        language: system
-        pass_filenames: false
-        stages: [pre-push]
